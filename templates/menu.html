@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Menu | Shandaar MoMo{% endblock %}
+{% block content %}
+<section>
+  <h2>Our Menu</h2>
+
+  {% for cat in categories %}
+  {% if cat.items.all %}
+  <div class="menu-cat">
+    <h3>{{ cat.name }}</h3>
+    {% for item in cat.items.all %}
+    <div class="row">
+      <span><span class="dot {% if item.is_veg %}veg{% else %}nonveg{% endif %}"></span>{{ item.name }}</span>
+      <span class="price">₹{{ item.price }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% endfor %}
+
+  {% if combos %}
+  <div class="menu-cat">
+    <h3>Combos</h3>
+    {% for c in combos %}
+    <div class="row">
+      <span><span class="dot {% if c.is_veg %}veg{% else %}nonveg{% endif %}"></span>{{ c.name }}<br><small>{{ c.contents }}</small></span>
+      <span class="price">₹{{ c.price }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

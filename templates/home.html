@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="hero">
+  <h1>Shandaar MoMo</h1>
+  <p>Fresh, hot and shandaar momos in Whitefield, Bengaluru</p>
+  <a class="btn fill" href="{% url 'menu' %}">View Menu</a>
+  <a class="btn" href="#">Order on Swiggy</a>
+  <a class="btn" href="#">Order on Zomato</a>
+</div>
+
+{% if bestsellers %}
+<section>
+  <h2>Our Bestsellers</h2>
+  <div class="grid">
+    {% for item in bestsellers %}
+    <div class="card">
+      {% if item.image %}<img src="{{ item.image.url }}" alt="{{ item.name }}">{% endif %}
+      <h3><span class="dot {% if item.is_veg %}veg{% else %}nonveg{% endif %}"></span>{{ item.name }}</h3>
+      <p class="price">₹{{ item.price }}</p>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if combos %}
+<section>
+  <h2>Combo Offers</h2>
+  <div class="grid">
+    {% for c in combos %}
+    <div class="card">
+      <h3><span class="dot {% if c.is_veg %}veg{% else %}nonveg{% endif %}"></span>{{ c.name }}</h3>
+      <p>{{ c.contents|linebreaksbr }}</p>
+      <p class="price">₹{{ c.price }}</p>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section id="contact" style="text-align:center">
+  <h2>Visit Us</h2>
+  <p>Ambedkar Rd, Whitefield, Bengaluru</p>
+  <p style="margin-top:14px">
+    <a class="btn" href="tel:+91XXXXXXXXXX">Call Us</a>
+    <a class="btn" href="https://wa.me/91XXXXXXXXXX">WhatsApp</a>
+  </p>
+</section>
+{% endblock %}
