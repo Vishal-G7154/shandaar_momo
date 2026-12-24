@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+
+{% block extra_css %}
+<style>
+  .hero {
+    text-align: center;
+    padding: 100px 6% 84px;
+    background: radial-gradient(circle at top center, #241c08 0%, #0b0b0b 70%);
+    border-bottom: 1px solid var(--border);
+  }
+  .hero-tag {
+    display: inline-block;
+    font-size: 0.8rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--gold);
+    border: 1px solid rgba(212, 175, 55, 0.35);
+    padding: 5px 14px;
+    border-radius: 999px;
+    margin-bottom: 18px;
+  }
+  .hero h1 { font-size: 3.4rem; line-height: 1.15; margin-bottom: 14px; }
+  .hero p { max-width: 580px; margin: 0 auto 28px; color: #c4c4c4; font-size: 1.05rem; }
+  .hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+
+  .highlights {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 18px;
+    padding: 36px 6%;
+    max-width: 1200px;
+    margin: 0 auto;
+    border-bottom: 1px solid var(--border);
+  }
+  .highlight-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 18px;
+    text-align: center;
+  }
+  .highlight-box h3 { font-size: 1.05rem; margin-bottom: 4px; }
+  .highlight-box p { font-size: 0.86rem; color: var(--muted); }
+
+  .contact-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 40px 24px;
+    text-align: center;
+    max-width: 760px;
+    margin: 0 auto;
+  }
+  .contact-meta { color: var(--muted); margin: 10px 0 22px; font-size: 0.95rem; }
+
+  @media (max-width: 640px) {
+    .hero { padding: 72px 5% 60px; }
+    .hero h1 { font-size: 2.3rem; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="hero">
+  <span class="hero-tag">Whitefield, Bengaluru</span>
+  <h1>Shandaar MoMo</h1>
+  <p>Steamed, crispy-fried, and smoky tandoori momos handcrafted fresh every day — served with our signature fiery red &amp; mint chutneys.</p>
+  <div class="hero-actions">
+    <a class="btn fill" href="{% url 'menu' %}">Explore Full Menu</a>
+    <a class="btn" href="#combos">View Combos</a>
+    <a class="btn" href="#contact">Order / Visit</a>
+  </div>
+</div>
+
+<div class="highlights">
+  <div class="highlight-box">
+    <h3>Freshly Steamed Daily</h3>
+    <p>Made to order with thin, delicate wrappers and juicy fillings.</p>
+  </div>
+  <div class="highlight-box">
+    <h3>Signature Chutneys</h3>
+    <p>House-made fiery red garlic chutney and creamy mint mayo.</p>
+  </div>
+  <div class="highlight-box">
+    <h3>Pocket-Friendly Combos</h3>
+    <p>Value meals pairing momos, parathas, snacks, and chai.</p>
+  </div>
+</div>
+
+{% if bestsellers %}
+<section>
+  <h2>Customer Bestsellers</h2>
+  <p class="section-sub">Most-ordered plates from our Whitefield kitchen</p>
+  <div class="grid">
+    {% for item in bestsellers %}
+    <div class="card">
+      <div>
+        {% if item.image %}<img src="{{ item.image.url }}" alt="{{ item.name }}">{% endif %}
+        <h3><span class="dot {% if item.is_veg %}veg{% else %}nonveg{% endif %}"></span>{{ item.name }}</h3>
+        {% if item.description %}<p class="desc">{{ item.description }}</p>{% endif %}
+      </div>
+      <div class="card-footer">
+        <span class="price">₹{{ item.price }}</span>
+        <span class="badge">Bestseller</span>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if combos %}
+<section id="combos">
+  <h2>Value Combos</h2>
+  <p class="section-sub">Curated meals for solo cravings and group feasts</p>
+  <div class="grid">
+    {% for c in combos %}
+    <div class="card">
+      <div>
+        <h3><span class="dot {% if c.is_veg %}veg{% else %}nonveg{% endif %}"></span>{{ c.name }}</h3>
+        <p class="desc">{{ c.contents|linebreaksbr }}</p>
+      </div>
+      <div class="card-footer">
+        <span class="price">₹{{ c.price }}</span>
+        <span class="badge">Combo</span>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section id="contact">
+  <div class="contact-box">
+    <h2>Visit Us</h2>
+    <p class="contact-meta">
+      Ambedkar Rd, Whitefield, Bengaluru<br>
+      Open Daily · 12:00 PM – 11:00 PM
+    </p>
+    <div>
+      <a class="btn fill" href="{% url 'menu' %}">Browse Menu</a>
+      <a class="btn" href="tel:+91XXXXXXXXXX">Call Us</a>
+      <a class="btn" href="https://wa.me/91XXXXXXXXXX">WhatsApp</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

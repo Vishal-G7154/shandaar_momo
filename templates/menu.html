@@ -1,0 +1,176 @@
+{% extends 'base.html' %}
+{% block title %}Menu | Shandaar MoMo{% endblock %}
+
+{% block extra_css %}
+<style>
+  .menu-controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    max-width: 860px;
+    margin: 0 auto 36px;
+    padding: 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  .filter-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill {
+    padding: 7px 16px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-size: 0.86rem;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.2s;
+  }
+  .pill:hover, .pill.active {
+    border-color: var(--gold);
+    color: #0b0b0b;
+    background: var(--gold);
+    font-weight: 500;
+  }
+  .search-input {
+    flex: 1;
+    min-width: 200px;
+    padding: 9px 14px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.9rem;
+  }
+  .search-input:focus { outline: none; border-color: var(--gold); }
+
+  .menu-cat { max-width: 860px; margin: 0 auto 44px; }
+  .menu-cat h3 {
+    font-size: 1.65rem;
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .menu-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 14px 10px;
+    border-bottom: 1px dashed var(--border);
+    border-radius: 6px;
+    transition: background 0.15s;
+  }
+  .menu-row:hover { background: rgba(255, 255, 255, 0.02); }
+  .item-title { font-weight: 500; color: #fff; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .item-desc { color: var(--muted); font-size: 0.85rem; margin-top: 4px; margin-left: 20px; }
+  .empty-state { text-align: center; color: var(--muted); padding: 32px 0; display: none; }
+</style>
+{% endblock %}
+
+{% block content %}
+<section>
+  <h2>Our Menu</h2>
+  <p class="section-sub">Freshly prepared to order · Veg &amp; Non-Veg options</p>
+
+  <div class="menu-controls">
+    <div class="filter-pills">
+      <button class="pill active" data-filter="all">All</button>
+      <button class="pill" data-filter="veg">Veg Only</button>
+      <button class="pill" data-filter="nonveg">Non-Veg</button>
+    </div>
+    <input type="text" id="menuSearch" class="search-input" placeholder="Search momos, parathas, chai...">
+  </div>
+
+  {% for cat in categories %}
+  {% if cat.items.all %}
+  <div class="menu-cat" data-category>
+    <h3>{{ cat.name }}</h3>
+    {% for item in cat.items.all %}
+    <div class="menu-row" data-diet="{% if item.is_veg %}veg{% else %}nonveg{% endif %}" data-name="{{ item.name|lower }} {{ item.description|lower }}">
+      <div>
+        <div class="item-title">
+          <span class="dot {% if item.is_veg %}veg{% else %}nonveg{% endif %}"></span>
+          <span>{{ item.name }}</span>
+          {% if item.is_bestseller %}<span class="badge">Bestseller</span>{% endif %}
+        </div>
+        {% if item.description %}
+        <p class="item-desc">{{ item.description }}</p>
+        {% endif %}
+      </div>
+      <span class="price">₹{{ item.price }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% endfor %}
+
+  {% if combos %}
+  <div class="menu-cat" data-category>
+    <h3>Combos</h3>
+    {% for c in combos %}
+    <div class="menu-row" data-diet="{% if c.is_veg %}veg{% else %}nonveg{% endif %}" data-name="{{ c.name|lower }} {{ c.contents|lower }}">
+      <div>
+        <div class="item-title">
+          <span class="dot {% if c.is_veg %}veg{% else %}nonveg{% endif %}"></span>
+          <span>{{ c.name }}</span>
+          <span class="badge">Combo</span>
+        </div>
+        <p class="item-desc">{{ c.contents }}</p>
+      </div>
+      <span class="price">₹{{ c.price }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <p id="emptyState" class="empty-state">No menu items match your filter.</p>
+</section>
+
+<script>
+  (function () {
+    const pills = document.querySelectorAll('.pill');
+    const searchInput = document.getElementById('menuSearch');
+    const rows = document.querySelectorAll('.menu-row');
+    const categories = document.querySelectorAll('[data-category]');
+    const emptyState = document.getElementById('emptyState');
+    let activeDiet = 'all';
+
+    function applyFilters() {
+      const query = searchInput.value.trim().toLowerCase();
+      let totalVisible = 0;
+
+      rows.forEach((row) => {
+        const matchesDiet = activeDiet === 'all' || row.dataset.diet === activeDiet;
+        const matchesQuery = !query || row.dataset.name.includes(query);
+        const show = matchesDiet && matchesQuery;
+        row.style.display = show ? 'flex' : 'none';
+        if (show) totalVisible++;
+      });
+
+      categories.forEach((cat) => {
+        const hasVisible = Array.from(cat.querySelectorAll('.menu-row')).some(
+          (r) => r.style.display !== 'none'
+        );
+        cat.style.display = hasVisible ? 'block' : 'none';
+      });
+
+      emptyState.style.display = totalVisible === 0 ? 'block' : 'none';
+    }
+
+    pills.forEach((pill) => {
+      pill.addEventListener('click', () => {
+        pills.forEach((p) => p.classList.remove('active'));
+        pill.classList.add('active');
+        activeDiet = pill.dataset.filter;
+        applyFilters();
+      });
+    });
+
+    searchInput.addEventListener('input', applyFilters);
+  })();
+</script>
+{% endblock %}
