@@ -1,6 +1,6 @@
 # Shandaar MoMo
 
-A Django web application for **Shandaar MoMo** (Whitefield, Bengaluru), featuring a dark-and-gold restaurant website, dynamic menu management, bestseller highlights, value combos, and interactive veg/non-veg filtering.
+Django web application for **Shandaar MoMo** (Whitefield, Bengaluru), featuring a dark-and-gold restaurant website, dynamic menu management, bestseller highlights, value combos, and interactive veg/non-veg filtering.
 
 ## Features
 
